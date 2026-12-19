@@ -1,7 +1,7 @@
 """The verifier: decide whether to trust an answer, or to abstain.
 
 We ask the model for K different SQL queries and run all of them. Then:
-  confidence = (number of valid queries that give the majority answer) / K
+  confidence = (number of valid queries that give the majority answer) / max(K, attempts received)
 and it is halved when a sanity check fails. Queries that crash or return nothing count as
 "disagreeing" (they stay in the denominator). Ties go to the earliest query (variant "plain").
 
@@ -56,6 +56,8 @@ def soft_flags(question: str, answer: list, cells: list) -> list:
 
 
 def decide(question: str, candidates: list, cells: list, k: int) -> Verdict:
+    if k <= 0:
+        raise ValueError("k must be positive")
     valid = [c for c in candidates if is_useful(c)]
     if not valid:
         return Verdict(answer=[], confidence=0.0, flags=["no_valid_query"], n_valid=0, votes={})
@@ -63,7 +65,8 @@ def decide(question: str, candidates: list, cells: list, k: int) -> Verdict:
     top_key, top_n = counts.most_common(1)[0]  # ties -> first one seen
     answer = next(c["answer"] for c in valid if answer_key(c["answer"]) == top_key)
     flags = soft_flags(question, answer, cells)
-    confidence = top_n / float(k)
+    # Count every attempt even when more candidates were supplied than planned.
+    confidence = top_n / max(k, len(candidates))
     if flags:
         confidence *= 0.5
     votes = {" | ".join(key): n for key, n in counts.items()}

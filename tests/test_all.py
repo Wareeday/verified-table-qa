@@ -114,6 +114,25 @@ def test_verifier():
     assert v.answer == ["alice"]  # a three-way tie goes to the first query
 
 
+def test_verifier_validates_and_bounds_attempt_count():
+    question = "Who is first?"
+    cells = ["alice"]
+    agreeing = [_cand(True, ["alice"])] * 3
+    for k in (0, -1):
+        for candidates in ([], agreeing):
+            try:
+                decide(question, candidates, cells, k)
+            except ValueError as exc:
+                assert str(exc) == "k must be positive"
+            else:
+                raise AssertionError(f"expected ValueError for k={k}")
+
+    assert decide(question, agreeing, cells, 1).confidence == 1.0
+    with_failure = agreeing + [_cand(False, [])]
+    assert decide(question, with_failure, cells, 1).confidence == 0.75
+    assert decide(question, agreeing, cells, 4).confidence == 0.75
+
+
 def test_stats():
     x = np.array([1, 0, 1, 1, 0, 1, 1, 1, 0, 1], dtype=float)
     lo, hi = bootstrap_ci(np.mean, x, n_boot=500, seed=1)
