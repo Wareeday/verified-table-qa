@@ -108,7 +108,7 @@ def run_direct(llm, ex, cfg: Config) -> dict:
     return {"answer": ans, "correct": same_answer(ans, ex.gold_answer), "error": ""}
 
 
-def process_example(llm, ex, conn, schema: str, cells: list, cfg: Config) -> dict:
+def process_example(llm, ex, conn, schema: str, cells: list | None, cfg: Config) -> dict:
     cands = make_candidates(llm, ex, conn, schema, cfg)
     first = cands[0]
     verdict = decide(ex.question, cands, cells, cfg.k)

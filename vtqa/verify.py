@@ -7,7 +7,7 @@ and it is halved when a sanity check fails. Queries that crash or return nothing
 
 Sanity checks (all cheap and symbolic, no extra LLM call):
   type_mismatch : a "how many" question must return exactly one number
-  ungrounded    : a text answer must appear inside some table cell (it was not made up)
+  ungrounded    : a text answer must appear inside some table cell when the full table was checked
   empty / all_null : the query ran but returned nothing useful (such a query cannot vote)
 """
 from __future__ import annotations
@@ -40,12 +40,12 @@ def is_useful(cand: dict) -> bool:
     return bool(cand.get("ok")) and len(ans) > 0 and not all(a == "null" for a in ans)
 
 
-def soft_flags(question: str, answer: list, cells: list) -> list:
+def soft_flags(question: str, answer: list, cells: list | None) -> list:
     flags = []
     if question_kind(question) == "count":
         if not (len(answer) == 1 and is_numeric_string(answer[0])):
             flags.append("type_mismatch")
-    else:
+    elif cells is not None:
         for a in answer:
             if is_numeric_string(a) or a == "null":
                 continue  # numbers can be computed, so they need not appear in the table
@@ -55,7 +55,7 @@ def soft_flags(question: str, answer: list, cells: list) -> list:
     return flags
 
 
-def decide(question: str, candidates: list, cells: list, k: int) -> Verdict:
+def decide(question: str, candidates: list, cells: list | None, k: int) -> Verdict:
     valid = [c for c in candidates if is_useful(c)]
     if not valid:
         return Verdict(answer=[], confidence=0.0, flags=["no_valid_query"], n_valid=0, votes={})

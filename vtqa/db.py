@@ -71,17 +71,17 @@ def describe_schema(conn: sqlite3.Connection, n_sample_rows: int = 3) -> str:
     return "\n".join(parts)
 
 
-def all_cells(conn: sqlite3.Connection, max_cells: int = 20000) -> list:
-    """Every cell value (normalised). Used by the 'is the answer really in the table?' check."""
+def all_cells(conn: sqlite3.Connection, max_cells: int = 20000) -> list | None:
+    """Normalised non-null cells, or None if a complete grounding check exceeds the cap."""
     cells = []
     names = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
     for t in names:
         for row in conn.execute(f'SELECT * FROM "{t}"'):
             for v in row:
                 if v is not None:
+                    if len(cells) >= max_cells:
+                        return None
                     cells.append(normalize(v))
-            if len(cells) >= max_cells:
-                return cells
     return cells
 
 
