@@ -112,7 +112,7 @@ python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python tests/test_all.py             # 11 offline tests, ends with: ALL TESTS PASSED
+python tests/test_all.py             # 12 offline tests, ends with: ALL TESTS PASSED
 python run.py --dataset mini --backend mock --n 30 --out results/demo_mock   # fake model, code test only
 ```
 

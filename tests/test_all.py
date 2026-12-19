@@ -113,6 +113,31 @@ def test_verifier():
     v = decide("Who?", [_cand(True, ["alice"]), _cand(True, ["bob"]), _cand(True, ["10"])], cells, 3)
     assert v.answer == ["alice"]  # a three-way tie goes to the first query
 
+    # Both answers are grounded; the first query wins a 2–2 tie.
+    tied = [_cand(True, [name]) for name in ("bob", "alice", "alice", "bob")]
+    v = decide("Who?", tied, cells, 4)
+    assert v.answer == ["bob"] and v.confidence == 0.5 and v.flags == []
+
+
+def test_abstention_threshold():
+    # The report applies the threshold to the confidence, not to the vote itself.
+    recs = [
+        {"verdict": {"confidence": confidence, "flags": []},
+         "single": {"correct": correct, "label": "correct" if correct else "wrong_value"},
+         "vote": {"correct": correct}}
+        for confidence, correct in ((0.6667, True), (0.5, False), (0.3333, True))
+    ]
+
+    at_default = compute_metrics(recs, 0.66, n_boot=20)
+    assert at_default["coverage"][0] == 1 / 3
+    assert at_default["selective_acc"][0] == 1.0
+    assert at_default["rejected_acc"] == 0.5
+
+    at_tie = compute_metrics(recs, 0.5, n_boot=20)
+    assert at_tie["coverage"][0] == 2 / 3
+    assert at_tie["selective_acc"][0] == 0.5
+    assert at_tie["rejected_acc"] == 1.0
+
 
 def test_stats():
     x = np.array([1, 0, 1, 1, 0, 1, 1, 1, 0, 1], dtype=float)
