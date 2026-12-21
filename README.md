@@ -99,6 +99,8 @@ A sanity flag halves confidence once. For example, three votes for `"many"` on a
 "how many" question give `0.5` because a count must be a single number. For other
 questions, text must occur in a normalized cell. The check accepts substrings, so
 `"york"` passes for a cell containing `"new york"` even if the answer is incomplete.
+The verifier checks at most 20,000 non-null cells. If the data exceeds that limit,
+it skips text grounding rather than treating a partial scan as proof of absence.
 Numbers can be computed and skip this check. Agreement alone cannot establish correctness.
 
 ---
