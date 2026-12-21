@@ -54,7 +54,11 @@ def load_tables(tables: dict) -> sqlite3.Connection:
 
 
 def describe_schema(conn: sqlite3.Connection, n_sample_rows: int = 3) -> str:
-    """CREATE TABLE text plus a few example rows (set n_sample_rows=0 for schema-only)."""
+    """Describe each table, with at most n_sample_rows examples per table.
+
+    Nonpositive counts produce schema only. Positive counts are not capped
+    further; keep them small to limit the size of the generated prompt.
+    """
     cur = conn.cursor()
     names = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
     parts = []
