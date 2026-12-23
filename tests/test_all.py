@@ -36,6 +36,11 @@ def test_scoring():
     assert normalize("12,467") == "12467"
     assert normalize(3.0) == "3" and normalize(2.456) == "2.46"
     assert normalize("  Paris ") == "paris"
+    assert normalize("1,234,567.891") == "1234567.89"
+    assert normalize('"New   York"') == "new york"
+    assert normalize("'PARIS'") == "paris"
+    assert normalize(2.999) == "3"
+    assert normalize("-1,999.999") == "-2000"
     assert normalize(None) == "null"
     for value in (float("inf"), float("-inf"), float("nan")):
         assert normalize(value) == "null"
