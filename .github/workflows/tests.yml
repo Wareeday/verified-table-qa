@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt "pytest>=7.0"
+
+      # Offline suite. The WikiTableQuestions download test only runs
+      # when VTQA_ONLINE=1 is set, so it stays off here.
+      - name: Run offline tests
+        run: python tests/test_all.py
+
+      # test_all.py is run above as a script, so it is not repeated here.
+      - name: Run remaining tests
+        run: >-
+          python -m pytest
+          tests/test_grounding.py
+          tests/test_parse_direct.py
+          tests/test_schema_samples.py
+          -q
