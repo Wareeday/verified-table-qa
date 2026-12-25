@@ -53,11 +53,19 @@ def test_sql_safety():
     import pandas as pd
     conn = load_tables({"t": pd.DataFrame({"a": [1, 2, 3]})})
     assert safe_execute(conn, "SELECT COUNT(*) FROM t").rows == [(3,)]
-    assert not safe_execute(conn, "DROP TABLE t").ok
-    assert not safe_execute(conn, "DELETE FROM t").ok
-    assert not safe_execute(conn, "SELECT 1; DROP TABLE t").ok
-    assert not safe_execute(conn, "WITH x AS (SELECT 1) DELETE FROM t").ok
-    assert safe_execute(conn, "SELECT COUNT(*) FROM t").rows == [(3,)]  # data still there
+    for write in (
+        "DROP TABLE t",
+        "INSERT INTO t VALUES (4)",
+        "UPDATE t SET a = 99 WHERE a = 2",
+        "DELETE FROM t",
+        "SELECT 1; DROP TABLE t",
+        "WITH x AS (SELECT 2) DELETE FROM t WHERE a IN (SELECT * FROM x)",
+    ):
+        result = safe_execute(conn, write)
+        assert not result.ok and result.rows == [], (write, result)
+        # Verify values as well as row count, so a successful UPDATE cannot slip through.
+        assert safe_execute(conn, "SELECT a FROM t ORDER BY a").rows == [(1,), (2,), (3,)]
+    assert safe_execute(conn, "WITH x AS (SELECT a FROM t) SELECT COUNT(*) FROM x").rows == [(3,)]
     assert not safe_execute(conn, "SELECT nope FROM t").ok
     big_conn = load_tables({"big": pd.DataFrame({"id": list(range(201))})})
     res_exact = safe_execute(big_conn, "SELECT id FROM big LIMIT 200")
