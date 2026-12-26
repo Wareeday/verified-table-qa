@@ -103,6 +103,19 @@ The verifier checks at most 20,000 non-null cells. If the data exceeds that limi
 it skips text grounding rather than treating a partial scan as proof of absence.
 Numbers can be computed and skip this check. Agreement alone cannot establish correctness.
 
+#### Worked example: answer or abstain
+
+The synthetic `items` table lists three fruits: `pear`, `plum` and `apple`.
+Ask **How many fruits are listed?**
+
+| Results of three successful queries | Winning answer | Sanity check | Final confidence | Vote + abstain (`--tau 0.66`) |
+| --- | --- | --- | --- | --- |
+| `["plum"]`, `["plum"]`, `["plum"]` | `["plum"]` | `type_mismatch`: a count must be numeric, so halve the unanimous vote | `0.5` | Abstain |
+| `["3"]`, `["3"]`, `["plum"]` | `["3"]` | Pass | `0.6667` | Answer `3` |
+
+The raw vote records the winning answer in both cases. The confidence filter
+keeps only the second result as an answer.
+
 ---
 
 ## Quick start
