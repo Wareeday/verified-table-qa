@@ -2,7 +2,22 @@ import sqlite3
 import unittest
 from contextlib import closing
 
-from vtqa.db import describe_schema
+import pandas as pd
+
+from vtqa.db import describe_schema, load_tables, sanitize_columns, sanitize_name
+
+
+class SchemaNameTests(unittest.TestCase):
+    def test_reserved_names_make_a_queryable_schema(self):
+        table = sanitize_name("Select")
+        columns = sanitize_columns(["Order", "Group", "order_col"])
+        self.assertEqual(table, "select_col")
+        self.assertEqual(columns, ["order_col", "group_col", "order_col_2"])
+
+        data = pd.DataFrame([(7, 11, 13)], columns=columns)
+        with closing(load_tables({table: data})) as conn:
+            rows = conn.execute("SELECT order_col, group_col, order_col_2 FROM select_col").fetchall()
+        self.assertEqual(rows, [(7, 11, 13)])
 
 
 class SchemaSampleTests(unittest.TestCase):
