@@ -37,8 +37,8 @@ Paired difference Gemini minus Groq in voted accuracy: **+1.5 points, 95% CI [-8
 The 19-point gap (McNemar p = 0.001) is mostly caused by the 401 errors and says little about model ability.
 
 <p align="center">
-  <img src="results/wikitq_gemini/coverage_curve.png" width="46%" alt="Gemini accuracy vs coverage">
-  <img src="results/wikitq_groq/coverage_curve.png" width="46%" alt="Groq accuracy vs coverage">
+  <img src="results/wikitq_gemini/coverage_curve.png" width="46%" alt="Gemini accuracy falls from 72.6% to 62% as the share of questions answered rises from 73% to 100%.">
+  <img src="results/wikitq_groq/coverage_curve.png" width="46%" alt="Groq accuracy rises from 73.8% at 42% coverage to 75.5% at 53%, then drops to 43% at full coverage. API errors affected 32 questions.">
 </p>
 
 ### What the results show
